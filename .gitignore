@@ -1,0 +1,12 @@
+.venv/
+.tools/
+.superpowers/
+__pycache__/
+*.pyc
+.pytest_cache/
+node_modules/
+dist/
+data/processed_tokopedia.parquet
+data/model_metrics.json
+models/best_seller_model/
+app/web/dist/
