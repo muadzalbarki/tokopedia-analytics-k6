@@ -114,3 +114,53 @@ CORS dibatasi ke origin Vite `http://localhost:5173`.
 ## Yang diserahkan ke builder
 
 Struktur folder, penamaan file internal, detail implementasi, versi dependensi, dan perbaikan kecil yang tidak mengubah keputusan di atas menjadi keputusan builder. Wajib menjalankan verifikasi sebelum menyatakan selesai.
+
+## Lampiran A — Detail yang sudah disepakati (jawaban builder check)
+
+### A1. Lima aturan preskriptif (evaluasi berurutan, pertama yang cocok menang)
+
+| # | Kondisi | `Rekomendasi_Aksi` | `Prioritas_Aksi` |
+|---|---|---|---|
+| 1 | `Prob_Laris >= 0.75` dan `Diskon (%) == 0` | `Pertahankan Harga Normal (Jaga Margin) & Jadikan Produk Unggulan` | `Tinggi` |
+| 2 | `Prob_Laris >= 0.75` dan `Diskon (%) > 20` | `Kurangi Diskon Bertahap 5%-10% untuk Optimasi Profit` | `Tinggi` |
+| 3 | `Prob_Laris < 0.45` dan `Rating >= 4.7` dan `Diskon (%) < 10` | `Berikan Promo Diskon 15%-20% / Ikutkan Flash Sale` | `Sedang` |
+| 4 | `Prob_Laris < 0.45` dan `Rating < 4.2` | `Evaluasi Kualitas Produk, Foto & Deskripsi Sebelum Iklan` | `Kritis` |
+| 5 | Default | `Pertahankan Performa & Pantau Kompetitor Berkala` | `Normal` |
+
+### A2. Lima halaman dashboard (dari referensi Stitch)
+
+1. `Overview` — KPI dan ringkasan.
+2. `Data Exploration` — grafik dan eksplorasi karakteristik produk.
+3. `Prediction` — distribusi prediksi dan evaluasi model.
+4. `Recommendation` — tabel rekomendasi preskriptif.
+5. `Simulation` — form input + hasil prediksi langsung.
+
+### A3. Empat KPI dan tiga grafik
+
+KPI: `Total Produk Teranalisis`, `Total Estimasi Omzet (IDR)`, `Rata-rata Probabilitas Laris`, `Persentase Produk Best Seller`; plus ringkasan `AUC-ROC` dan `Akurasi`.
+
+Grafik:
+1. Bar horizontal top 10 `Lokasi Toko` — total `Estimasi_Omzet` & jumlah produk laris, hover tooltip.
+2. Grouped bar / box per `Kategori_Produk` — rata-rata `Prob_Laris` & `Estimasi_Omzet`, hover tooltip.
+3. Scatter/bubble — `Diskon (%)` vs `Prob_Laris`, warna = `Rekomendasi_Aksi`, hover tooltip.
+
+### A4. Enam kategori produk (regex, case-insensitive, urutan sesuai daftar)
+
+| Kategori | Keyword contoh |
+|---|---|
+| `Elektronik & Gadget` | laptop, hp, smartphone, kamera, tv,耳机/headphone, charger, gadget, elektronik |
+| `Makanan & Hewan` | makanan, dog food, cat food, raw food, daging, ayam, sosis, pakan, minuman, kopi, teh |
+| `Fashion & Aksesoris` | kemeja, baju, kaos, jaket, sepatu, tas, celana, dress, aksesoris, jam tangan |
+| `Rumah Tangga & Furnitur` | meja, kursi, sofa, lemari, kasur, dapur, perkakas, furnitur, home, decor |
+| `Kesehatan & Kecantikan` | skincare, serum, krim, sabun, shampoo, kosmetik, makeup, vitamin, kesehatan |
+| `Lainnya` | default bila tidak ada keyword di atas |
+
+### A5. Kontrak simulasi
+
+Request: `nama_produk: str`, `kategori: str` (allowlist A4), `lokasi_toko: str` (allowlist top 20 + `Lainnya`), `harga: float > 0`, `diskon: float` (`0 <= diskon < 100`), `rating: float` (`0 <= rating <= 5`), `jumlah_ulasan: int >= 0`.
+Response: `prob_laris: float`, `prediksi: 0|1`, `rekomendasi_aksi: str`, `prioritas_aksi: str`.
+UI: form tujuh field tersebut, tombol "Jalankan Prediksi", kartu hasil prob/rekomendasi/prioritas.
+
+### A6. Semantik filter
+
+`lokasi`, `kategori`, `rekomendasi` adalah **multi-select**; `rekomendasi` menyaring `Rekomendasi_Aksi` (bukan prioritas); `harga_min`/`harga_max` slider rentang. Semua filter digabung dengan **AND**. Daftar kosong/`null` berarti "Semua" (tidak menyaring). Filter tersimpan di URL query params dan tidak memicu training.
